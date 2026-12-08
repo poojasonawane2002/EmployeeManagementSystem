@@ -397,6 +397,14 @@ namespace EmployeeManagementSystem.Controllers
         [HttpPost("createdto")]
         public async Task<IActionResult> CreateEmployeeDto(CreateEmployeeDto dto)
         {
+            var existingEmployee = await _context.Employees
+                .AnyAsync(e => e.Email == dto.Email);
+
+            if (existingEmployee)
+            {
+                return BadRequest("Email already exists.");
+            }
+
             var employee = new Employee
             {
                 Name = dto.Name,
@@ -408,7 +416,7 @@ namespace EmployeeManagementSystem.Controllers
             await _context.Employees.AddAsync(employee);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetByIdAsync), new { id = employee.Id }, employee);
+            return CreatedAtAction(nameof(GetByIdFromRepository), new { id = employee.Id }, employee);
         }
 
         [HttpPut("updatedto/{id}")]
